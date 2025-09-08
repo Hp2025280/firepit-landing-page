@@ -10,16 +10,20 @@ const VisitUs = () => {
         "Sunday - Thursday: 11:00 AM - 9:00 PM",
         "Friday - Saturday: 11:00 AM - 10:00 PM",
       ],
-      backgroundImage: "/lovable-uploads/solaire-loc_11zon.webp"
+      backgroundImage: "/lovable-uploads/solaire-loc_11zon.webp",
+      maps: "https://share.google/9bbwcPmbJZI2d1g4h",
+      waze: "https://ul.waze.com/ul?place=ChIJb6CzFQDJt4kRgOOXRQSIFz4&ll=38.99187220%2C-77.02833560&navigate=yes&utm_campaign=default&utm_source=waze_website&utm_medium=lm_share_location"
     },
     {
       name: "Food-Truck Location",
       address: "Golden Arcade Shopping Center \n 804 Rockville Pike - Rockville, MD 20852",
       phone: "(301) 789-8709",
-      hours: [
+      hours: [  
         "Tuesday - Saturday: 11:00 AM - 7:30 PM"
       ],
-      backgroundImage: "/lovable-uploads/foodtruck-loc_11zon.webp"
+      backgroundImage: "/lovable-uploads/foodtruck-loc_11zon.webp",
+      maps: "https://share.google/MAT8o5ThBFOOEe7TZ",
+      waze: "https://ul.waze.com/ul?place=ChIJaYj-v2bNt4kR-U1hkud-1LU&ll=39.07826740%2C-77.14018690&navigate=yes&utm_campaign=default&utm_source=waze_website&utm_medium=lm_share_location"
     }
   ];
 
@@ -73,8 +77,7 @@ const VisitUs = () => {
                             variant="outline"
                             size="sm"
                             onClick={() => {
-                              const encodedAddress = encodeURIComponent(location.address.replace(/\n/g, ', '));
-                              window.open(`https://maps.google.com/maps?q=${encodedAddress}`, '_blank');
+                              window.open(`${location.maps}`, '_blank');
                             }}
                             className="text-xs hover:bg-brand-red hover:text-white transition-colors"
                           >
@@ -84,8 +87,7 @@ const VisitUs = () => {
                             variant="outline"
                             size="sm"
                             onClick={() => {
-                              const encodedAddress = encodeURIComponent(location.address.replace(/\n/g, ', '));
-                              window.open(`https://waze.com/ul?q=${encodedAddress}`, '_blank');
+                              window.open(`${location.waze}`, '_blank');
                             }}
                             className="text-xs hover:bg-brand-red hover:text-white transition-colors"
                           >

@@ -1,14 +1,28 @@
 import { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
 
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+  const navigateToSection = (sectionId: string) => {
+    // Se estamos na página principal, faz scroll para a seção
+    if (location.pathname === '/') {
+      const element = document.getElementById(sectionId);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
+    } else {
+      // Se estamos em outra página, navega para a página principal com hash
+      navigate(`/#${sectionId}`);
     }
+    setIsMenuOpen(false);
+  };
+
+  const navigateToPage = (pagePath: string) => {
+    navigate(pagePath);
     setIsMenuOpen(false);
   };
 
@@ -19,7 +33,7 @@ const Header = () => {
           {/* Logo */}
           <div className="flex-shrink-0 relative z-10 overflow-visible">
             <button 
-              onClick={() => scrollToSection('hero')}
+              onClick={() => navigateToSection('hero')}
               className="hover:opacity-80 transition-opacity w-24 h-16 sm:w-32 sm:h-20 md:w-40 md:h-26 -mb-2"
             >
               <picture>
@@ -38,31 +52,31 @@ const Header = () => {
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
             <button 
-              onClick={() => scrollToSection('about')}
+              onClick={() => navigateToSection('about')}
               className="text-white hover:text-brand-red transition-colors font-light"
             >
               About Us
             </button>
             <button 
-              onClick={() => scrollToSection('menu')}
+              onClick={() => navigateToSection('menu')}
               className="text-white hover:text-brand-red transition-colors font-light"
             >
               Menu
             </button>
             <button 
-              onClick={() => scrollToSection('catering')}
+              onClick={() => navigateToPage('/catering')}
               className="text-white hover:text-brand-red transition-colors font-light"
             >
               Catering
             </button>
             <button 
-              onClick={() => scrollToSection('visit')}
+              onClick={() => navigateToSection('visit')}
               className="text-white hover:text-brand-red transition-colors font-light"
             >
               Locations
             </button>
             <button 
-              onClick={() => scrollToSection('promotions')}
+              onClick={() => navigateToSection('promotions')}
               className="text-white hover:text-brand-red transition-colors font-light"
             >
               Delivery
@@ -83,31 +97,31 @@ const Header = () => {
           <div className="md:hidden py-4 border-t border-gray-700/30">
             <nav className="flex flex-col space-y-4">
               <button 
-                onClick={() => scrollToSection('about')}
+                onClick={() => navigateToSection('about')}
                 className="text-white hover:text-brand-red transition-colors font-medium text-left"
               >
                 About Us
               </button>
               <button 
-                onClick={() => scrollToSection('menu')}
+                onClick={() => navigateToSection('menu')}
                 className="text-white hover:text-brand-red transition-colors font-medium text-left"
               >
                 Menu
               </button>
               <button 
-                onClick={() => scrollToSection('catering')}
+                onClick={() => navigateToPage('/catering')}
                 className="text-white hover:text-brand-red transition-colors font-medium text-left"
               >
                 Catering
               </button>
               <button 
-                onClick={() => scrollToSection('visit')}
+                onClick={() => navigateToSection('visit')}
                 className="text-white hover:text-brand-red transition-colors font-medium text-left"
               >
                 Locations
               </button>
               <button 
-                onClick={() => scrollToSection('promotions')}
+                onClick={() => navigateToSection('promotions')}
                 className="text-white hover:text-brand-red transition-colors font-medium text-left"
               >
                 Delivery

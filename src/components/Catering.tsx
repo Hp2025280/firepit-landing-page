@@ -12,11 +12,11 @@ const Catering = () => {
   const menuLocations = [
     {
       name: "Solaire Social Food Hall",
-      url: "https://example.com/menu-solaire.pdf" // Substitua pela URL real do PDF
+      url: "/menu-solaire.png" // Substitua pela URL real do PDF
     },
     {
       name: "Food-Truck Location", 
-      url: "https://example.com/menu-foodtruck.pdf" // Substitua pela URL real do PDF
+      url: "/golder-arcade.png" // Substitua pela URL real do PDF
     }
   ];
 
@@ -183,7 +183,7 @@ const Catering = () => {
                 size="lg"
                 asChild
               >
-                <a href="#visit">Get Quote</a>
+                <a href="/catering">Get Quote</a>
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
