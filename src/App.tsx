@@ -7,6 +7,7 @@ import Index from "./pages/Index";
 import Catering from "./pages/Catering";
 import NotFound from "./pages/NotFound";
 import Loading from "@/components/Loading";
+import ScrollToTop from "@/components/ScrollToTop";
 
 const App = () => {
   const [loading, setLoading] = useState(true);
@@ -54,6 +55,7 @@ const App = () => {
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <ScrollToTop />
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/catering" element={<Catering />} />

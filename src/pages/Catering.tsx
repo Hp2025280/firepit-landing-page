@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Input } from "@/components/ui/input";
@@ -30,6 +30,11 @@ const CateringPage = () => {
   const [selectedPackage, setSelectedPackage] = useState<string>("");
   const [selectedMeat, setSelectedMeat] = useState<string>("");
   const [selectedSides, setSelectedSides] = useState<string[]>([]);
+
+  // Scroll to top when component mounts (fixes mobile navigation issue)
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   // Package options
   const packages = [
