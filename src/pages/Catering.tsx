@@ -12,7 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Truck } from "lucide-react";
 
 const CateringPage = () => {
   const menuLocations = [
@@ -21,7 +21,7 @@ const CateringPage = () => {
   ];
 
   const { toast } = useToast();
-  const [serviceType, setServiceType] = useState<"on-site" | "pickup">("on-site");
+  const [serviceType, setServiceType] = useState<"on-site" | "pickup" | "delivery">("on-site");
   const [people, setPeople] = useState<string>("1-9");
   const [customPeopleCount, setCustomPeopleCount] = useState<string>("");
   const [submitting, setSubmitting] = useState(false);
@@ -30,6 +30,18 @@ const CateringPage = () => {
   const [selectedPackage, setSelectedPackage] = useState<string>("");
   const [selectedMeat, setSelectedMeat] = useState<string>("");
   const [selectedSides, setSelectedSides] = useState<string[]>([]);
+  
+  // Multiple packages cart
+  const [packageCart, setPackageCart] = useState<Array<{
+    id: string;
+    packageId: string;
+    packageName: string;
+    packageDescription: string;
+    meat?: string;
+    sides?: string[];
+    quantity: number;
+    pricePerPerson?: string;
+  }>>([]);
 
   // Scroll to top when component mounts (fixes mobile navigation issue)
   useEffect(() => {
@@ -43,22 +55,23 @@ const CateringPage = () => {
       name: "FLAME PACKAGE",
       description: "Meat only (no side dishes)",
       options: [
-        { name: "Picanha and Beef Ribs", price: "$18" },
-        { name: "Chicken and Pork Ribs", price: "$16.50" }
+        { name: "Brazilian Style BBQ skewers", price: "$18" },
+        { name: "Beef sirloin steak", price: "$18" },
+        { name: "Chicken", price: "$16.50" }
       ]
     },
     {
       id: "fire",
       name: "FIRE PACKAGE",
       description: "$21.90 (per person)",
-      meats: ["Chicken or Pork Ribs", "Picanha or Beef Ribs"],
+      meats: ["Chicken", "Pork Ribs", "Brazilian Style BBQ skewers", "Beef sirloin steak"],
       sides: 3
     },
     {
       id: "explosion",
       name: "EXPLOSION PACKAGE",
       description: "$23.50 (per person)",
-      meats: ["Picanha and Beef Ribs"],
+      meats: ["Brazilian Style BBQ skewers", "Beef sirloin steak"],
       sides: 3
     }
   ];
@@ -66,13 +79,76 @@ const CateringPage = () => {
   const sideDishes = [
     "White Rice",
     "Black Beans", 
-    "Vinaigrette",
-    "Salad",
+    "Vinaigrette Salad",
     "Potato Salad",
     "Farofa",
     "French Fries",
-    "Meatballs"
+    "Pit Balls"
   ];
+
+  // Functions to manage package cart
+  const addToCart = () => {
+    const pkg = packages.find(p => p.id === selectedPackage);
+    if (!pkg) return;
+
+    // Validation
+    const isFlameValid = selectedPackage !== "flame" || selectedMeat;
+    const isFireValid = selectedPackage !== "fire" || (selectedMeat && selectedSides.length === 3);
+    const isExplosionValid = selectedPackage !== "explosion" || selectedSides.length === 3;
+
+    if (!isFlameValid || !isFireValid || !isExplosionValid) {
+      toast({
+        title: "Incomplete selection",
+        description: "Please complete all required selections for this package.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Get price for FLAME package
+    let pricePerPerson = pkg.description;
+    if (pkg.id === "flame" && selectedMeat) {
+      const option = pkg.options.find(opt => opt.name === selectedMeat);
+      pricePerPerson = option?.price || "";
+    }
+
+    const newItem = {
+      id: Date.now().toString(),
+      packageId: pkg.id,
+      packageName: pkg.name,
+      packageDescription: pkg.description,
+      meat: selectedMeat || undefined,
+      sides: selectedSides.length > 0 ? [...selectedSides] : undefined,
+      quantity: 1,
+      pricePerPerson
+    };
+
+    setPackageCart(prev => [...prev, newItem]);
+    
+    // Reset selection
+    setSelectedPackage("");
+    setSelectedMeat("");
+    setSelectedSides([]);
+    
+    toast({
+      title: "Package added!",
+      description: "You can add more packages or continue with your order."
+    });
+  };
+
+  const removeFromCart = (id: string) => {
+    setPackageCart(prev => prev.filter(item => item.id !== id));
+  };
+
+  const updateQuantity = (id: string, newQuantity: number) => {
+    if (newQuantity < 1) {
+      removeFromCart(id);
+      return;
+    }
+    setPackageCart(prev =>
+      prev.map(item => item.id === id ? { ...item, quantity: newQuantity } : item)
+    );
+  };
 
   const handleSideSelection = (side: string) => {
     setSelectedSides(prev => {
@@ -102,10 +178,12 @@ const CateringPage = () => {
       date,
       time,
       eventDateTime,
-      people: serviceType === "on-site" ? customPeopleCount : (raw.people || people),
+      people: customPeopleCount,
       serviceType: raw.serviceType || serviceType,
       address: raw.address || "",
       // Package information
+      packageCart: packageCart,
+      totalPackages: packageCart.reduce((sum, item) => sum + item.quantity, 0),
       selectedPackage: selectedPackage || "",
       selectedMeat: selectedMeat || "",
       selectedSides: selectedSides.join(", ") || "",
@@ -129,7 +207,7 @@ const CateringPage = () => {
 
       if (!res.ok) throw new Error(`Request failed: ${res.status}`);
 
-      toast({ title: "Request sent", description: "We’ll get back to you shortly." });
+      toast({ title: "Request sent", description: "We'll get back to you shortly." });
       formEl.reset();
       setServiceType("on-site");
       setPeople("1-9");
@@ -137,6 +215,7 @@ const CateringPage = () => {
       setSelectedPackage("");
       setSelectedMeat("");
       setSelectedSides([]);
+      setPackageCart([]);
     } catch (err) {
       console.error(err);
       toast({ title: "Submission error", description: "Could not send your request. Please try again." });
@@ -214,51 +293,76 @@ const CateringPage = () => {
                 <Label>
                   Number of people you are catering for<span className="text-red-500">*</span>
                 </Label>
-                {serviceType === "on-site" ? (
-                  <div className="space-y-2">
-                    <Input
-                      type="number"
-                      min="20"
-                      max="200"
-                      value={customPeopleCount}
-                      onChange={(e) => setCustomPeopleCount(e.target.value)}
-                      placeholder="Enter number of people (20-200)"
-                      required
-                      className="bg-neutral-900 border-neutral-700 text-white placeholder:text-neutral-400"
-                    />
-                    <p className="text-xs text-gray-400">For on-site experience: minimum 20, maximum 200 people</p>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                    {["1-9", "10-19", "20-29", "30-39", "40-49", "50+"].map((range) => (
-                      <label key={range} className="flex items-center gap-2 text-sm text-gray-200">
-                        <input type="radio" name="people" value={range} checked={people === range} onChange={(e) => setPeople(e.target.value)} required />
-                        <span>{range}</span>
-                      </label>
-                    ))}
-                  </div>
-                )}
+                <div className="space-y-2">
+                  <Input
+                    type="number"
+                    min={serviceType === "on-site" ? "20" : "10"}
+                    max="200"
+                    value={customPeopleCount}
+                    onChange={(e) => setCustomPeopleCount(e.target.value)}
+                    placeholder={serviceType === "on-site" 
+                      ? "Enter number of people (minimum 20)" 
+                      : "Enter exact number of people (minimum 10)"
+                    }
+                    required
+                    className="bg-neutral-900 border-neutral-700 text-white placeholder:text-neutral-400"
+                  />
+                  <p className="text-xs text-gray-400">
+                    {serviceType === "on-site" 
+                      ? "For on-site experience: minimum 20, maximum 200 people"
+                      : "For pickup/delivery: minimum 10 people"
+                    }
+                  </p>
+                </div>
               </div>
 
-              {/* Row: Delivery or pickup */}
+              {/* Row: Service Type Selection */}
               <div className="space-y-3">
                 <Label>
-                  On-site experience or pickup?<span className="text-red-500">*</span>
+                  Choose Your Service Type<span className="text-red-500">*</span>
                 </Label>
-                <div className="flex items-center gap-8">
-                  <label className="flex items-center gap-2 text-sm text-gray-200">
-                    <input type="radio" name="serviceType" value="on-site" checked={serviceType === "on-site"} onChange={() => setServiceType("on-site")} required />
+                <div className="flex items-center gap-6">
+                  <label className="flex items-center gap-2 text-sm text-gray-200 cursor-pointer">
+                    <input 
+                      type="radio" 
+                      name="serviceType" 
+                      value="on-site" 
+                      checked={serviceType === "on-site"} 
+                      onChange={() => setServiceType("on-site")} 
+                      required 
+                      className="text-red-600 focus:ring-red-500"
+                    />
                     On-site Experience
                   </label>
-                  <label className="flex items-center gap-2 text-sm text-gray-200">
-                    <input type="radio" name="serviceType" value="pickup" checked={serviceType === "pickup"} onChange={() => setServiceType("pickup")} required />
+                  <label className="flex items-center gap-2 text-sm text-gray-200 cursor-pointer">
+                    <input 
+                      type="radio" 
+                      name="serviceType" 
+                      value="pickup" 
+                      checked={serviceType === "pickup"} 
+                      onChange={() => setServiceType("pickup")} 
+                      required 
+                      className="text-red-600 focus:ring-red-500"
+                    />
                     Pickup
+                  </label>
+                  <label className="flex items-center gap-2 text-sm text-gray-200 cursor-pointer">
+                    <input 
+                      type="radio" 
+                      name="serviceType" 
+                      value="delivery" 
+                      checked={serviceType === "delivery"} 
+                      onChange={() => setServiceType("delivery")} 
+                      required 
+                      className="text-red-600 focus:ring-red-500"
+                    />
+                    Delivery
                   </label>
                 </div>
               </div>
 
-              {/* Package Selection - Only show for pickup */}
-              {serviceType === "pickup" && (
+              {/* Package Selection - Show for pickup and delivery */}
+              {(serviceType === "pickup" || serviceType === "delivery") && (
                 <div className="space-y-3">
                   <Label>
                     Choose Your Package<span className="text-red-500">*</span>
@@ -375,30 +479,159 @@ const CateringPage = () => {
                       ))}
                     </div>
                     
-                    {/* Package Summary */}
+                    {/* Add to Cart Button */}
                     {selectedPackage && (
                       <div className="mt-4 p-3 bg-neutral-700 rounded-lg">
-                        <h5 className="text-white font-semibold text-sm mb-2">Your Selection:</h5>
-                        <div className="text-gray-300 text-xs space-y-1">
+                        <h5 className="text-white font-semibold text-sm mb-2">Current Selection:</h5>
+                        <div className="text-gray-300 text-xs space-y-1 mb-3">
                           <p><strong>Package:</strong> {packages.find(p => p.id === selectedPackage)?.name}</p>
                           {selectedMeat && <p><strong>Meat:</strong> {selectedMeat}</p>}
                           {selectedSides.length > 0 && (
                             <p><strong>Sides:</strong> {selectedSides.join(", ")}</p>
                           )}
                         </div>
+                        <Button
+                          type="button"
+                          onClick={addToCart}
+                          className="w-full bg-green-600 hover:bg-green-700 text-white"
+                        >
+                          + Add Package to Order
+                        </Button>
+                      </div>
+                    )}
+
+                    {/* Shopping Cart */}
+                    {packageCart.length > 0 && (
+                      <div className="mt-4 p-4 bg-neutral-700/50 border border-green-600 rounded-lg">
+                        <h5 className="text-green-400 font-semibold text-sm mb-3 flex items-center justify-between">
+                          <span>📦 Your Order ({packageCart.length} package{packageCart.length !== 1 ? 's' : ''})</span>
+                        </h5>
+                        <div className="space-y-3">
+                          {packageCart.map((item) => (
+                            <div key={item.id} className="bg-neutral-800 border border-neutral-600 rounded-lg p-3">
+                              <div className="flex items-start justify-between mb-2">
+                                <div className="flex-1">
+                                  <h6 className="text-white font-medium text-sm">{item.packageName}</h6>
+                                  {item.pricePerPerson && (
+                                    <p className="text-gray-400 text-xs">{item.pricePerPerson}</p>
+                                  )}
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => removeFromCart(item.id)}
+                                  className="text-red-400 hover:text-red-300 text-xs ml-2"
+                                >
+                                  ✕ Remove
+                                </button>
+                              </div>
+                              
+                              {item.meat && (
+                                <p className="text-gray-300 text-xs mb-1">
+                                  <strong>Meat:</strong> {item.meat}
+                                </p>
+                              )}
+                              {item.sides && item.sides.length > 0 && (
+                                <p className="text-gray-300 text-xs mb-2">
+                                  <strong>Sides:</strong> {item.sides.join(", ")}
+                                </p>
+                              )}
+                              
+                              <div className="flex items-center justify-between mt-2 pt-2 border-t border-neutral-600">
+                                <span className="text-gray-400 text-xs">Quantity:</span>
+                                <div className="flex items-center space-x-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                                    className="w-7 h-7 bg-neutral-600 hover:bg-neutral-500 text-white rounded flex items-center justify-center text-sm font-bold"
+                                  >
+                                    −
+                                  </button>
+                                  <span className="text-white text-sm font-semibold w-8 text-center">{item.quantity}</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                                    className="w-7 h-7 bg-neutral-600 hover:bg-neutral-500 text-white rounded flex items-center justify-center text-sm font-bold"
+                                  >
+                                    +
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                        <p className="text-green-300 text-xs mt-3 italic">
+                          💡 You can add more packages or continue to checkout
+                        </p>
                       </div>
                     )}
                   </div>
                 </div>
               )}
 
-              {/* Row: Address if on-site */}
-              {serviceType === "on-site" && (
-                <div className="space-y-2">
+              {/* Row: Address for on-site and delivery */}
+              {(serviceType === "on-site" || serviceType === "delivery") && (
+                <div className="space-y-3">
                   <Label htmlFor="address">
-                    If on-site experience, enter the event address<span className="text-red-500">*</span>
+                    {serviceType === "on-site" 
+                      ? "Event address for on-site experience" 
+                      : "Delivery address"
+                    }<span className="text-red-500">*</span>
                   </Label>
-                  <Input id="address" name="address" placeholder="Search for an address…" required={serviceType === "on-site"} className="bg-neutral-900 border-neutral-700 text-white placeholder:text-neutral-400" />
+                  <Input 
+                    id="address" 
+                    name="address" 
+                    placeholder={serviceType === "on-site" 
+                      ? "Enter your event address…" 
+                      : "Enter your delivery address…"
+                    }
+                    required={serviceType === "on-site" || serviceType === "delivery"} 
+                    className="bg-neutral-900 border-neutral-700 text-white placeholder:text-neutral-400" 
+                  />
+                  
+                  {/* Delivery Fee Information - Only for delivery */}
+                  {serviceType === "delivery" && (
+                    <div className="mt-4 p-4 bg-red-900/20 border border-red-600 rounded-lg">
+                      <div className="flex items-start space-x-2 mb-3">
+                        <Truck className="h-5 w-5 text-red-400 mt-0.5" />
+                        <div>
+                          <h5 className="text-red-400 font-semibold text-sm mb-1">Delivery Fee Information</h5>
+                          <p className="text-red-300 text-xs mb-3">
+                            All catering orders are prepared at Solaire Social Food Hall<br />
+                            <strong>Reference point:</strong> 8200 Dixon Ave, Silver Spring, MD
+                          </p>
+                        </div>
+                      </div>
+                      
+                      <div className="bg-neutral-800/80 rounded-lg overflow-hidden">
+                        <table className="w-full text-xs">
+                          <thead className="bg-neutral-700">
+                            <tr>
+                              <th className="text-left p-3 text-red-300 font-semibold">Distance from Solaire</th>
+                              <th className="text-right p-3 text-red-300 font-semibold">Delivery Fee</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-neutral-700">
+                            <tr className="hover:bg-neutral-700/50">
+                              <td className="p-3 text-gray-300">Up to 3 miles</td>
+                              <td className="p-3 text-right text-green-400 font-semibold">$20</td>
+                            </tr>
+                            <tr className="hover:bg-neutral-700/50">
+                              <td className="p-3 text-gray-300">Between 3 and 10 miles</td>
+                              <td className="p-3 text-right text-yellow-400 font-semibold">$40</td>
+                            </tr>
+                            <tr className="hover:bg-neutral-700/50">
+                              <td className="p-3 text-gray-300">Between 10 and 20 miles</td>
+                              <td className="p-3 text-right text-orange-400 font-semibold">$50</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                      
+                      <p className="text-red-300 text-xs mt-3 italic">
+                        💡 The delivery fee will be added to your final order total
+                      </p>
+                    </div>
+                  )}
                 </div>
               )}
 
