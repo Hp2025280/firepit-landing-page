@@ -3,22 +3,10 @@ import { Button } from "@/components/ui/button";
 const VisitUs = () => {
   const locations = [
     {
-      name: "Solaire Social Food Hall",
-      address: "SOLAIRE SOCIAL FOOD HALL \n 8200 Dixon Ave - Silver Spring, MD 20910",
-      phone: "(240) 579-0308",
-      hours: [
-        "Sunday - Thursday: 11:00 AM - 9:00 PM",
-        "Friday - Saturday: 11:00 AM - 10:00 PM",
-      ],
-      backgroundImage: "/lovable-uploads/solaire-loc_11zon.webp",
-      maps: "https://share.google/9bbwcPmbJZI2d1g4h",
-      waze: "https://ul.waze.com/ul?place=ChIJb6CzFQDJt4kRgOOXRQSIFz4&ll=38.99187220%2C-77.02833560&navigate=yes&utm_campaign=default&utm_source=waze_website&utm_medium=lm_share_location"
-    },
-    {
       name: "Food-Truck Location",
       address: "Golden Arcade Shopping Center \n 804 Rockville Pike - Rockville, MD 20852",
       phone: "(301) 789-8709",
-      hours: [  
+      hours: [
         "Tuesday - Saturday: 11:00 AM - 7:30 PM"
       ],
       backgroundImage: "/lovable-uploads/foodtruck-loc_11zon.webp",

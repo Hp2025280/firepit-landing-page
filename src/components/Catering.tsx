@@ -11,11 +11,7 @@ const Catering = () => {
   // Menu URLs for each location
   const menuLocations = [
     {
-      name: "Solaire Social Food Hall",
-      url: "/menu-solaire.png" // Substitua pela URL real do PDF
-    },
-    {
-      name: "Food-Truck Location", 
+      name: "Food-Truck Location",
       url: "/golder-arcade.png" // Substitua pela URL real do PDF
     }
   ];

@@ -16,7 +16,6 @@ import { ChevronDown, Truck } from "lucide-react";
 
 const CateringPage = () => {
   const menuLocations = [
-    { name: "Solaire Social Food Hall", url: "/menu-solaire.png" },
     { name: "Food-Truck Location", url: "/golder-arcade.png" },
   ];
 
@@ -587,7 +586,7 @@ const CateringPage = () => {
                     required={serviceType === "on-site" || serviceType === "delivery"} 
                     className="bg-neutral-900 border-neutral-700 text-white placeholder:text-neutral-400" 
                   />
-                  
+
                   {/* Delivery Fee Information - Only for delivery */}
                   {serviceType === "delivery" && (
                     <div className="mt-4 p-4 bg-red-900/20 border border-red-600 rounded-lg">
@@ -596,17 +595,17 @@ const CateringPage = () => {
                         <div>
                           <h5 className="text-red-400 font-semibold text-sm mb-1">Delivery Fee Information</h5>
                           <p className="text-red-300 text-xs mb-3">
-                            All catering orders are prepared at Solaire Social Food Hall<br />
-                            <strong>Reference point:</strong> 8200 Dixon Ave, Silver Spring, MD
+                            All catering orders are prepared at our Food Truck location<br />
+                            <strong>Reference point:</strong> 804 Rockville Pike, Rockville, MD
                           </p>
                         </div>
                       </div>
-                      
+
                       <div className="bg-neutral-800/80 rounded-lg overflow-hidden">
                         <table className="w-full text-xs">
                           <thead className="bg-neutral-700">
                             <tr>
-                              <th className="text-left p-3 text-red-300 font-semibold">Distance from Solaire</th>
+                              <th className="text-left p-3 text-red-300 font-semibold">Distance from our location</th>
                               <th className="text-right p-3 text-red-300 font-semibold">Delivery Fee</th>
                             </tr>
                           </thead>
@@ -626,7 +625,7 @@ const CateringPage = () => {
                           </tbody>
                         </table>
                       </div>
-                      
+
                       <p className="text-red-300 text-xs mt-3 italic">
                         💡 The delivery fee will be added to your final order total
                       </p>

@@ -38,9 +38,6 @@ const Footer = () => {
           <div className="text-center md:text-right">
             <h4 className="font-display text-xl font-semibold mb-6">Contact</h4>
             <div className="space-y-3 text-gray-300">
-              <p className="font-body">8200 Dixon Ave - Silver Spring, MD 20910</p>
-              <p className="font-body">(240) 579-0308</p>
-              <div className="bg-brand-red w-full h-1" />
               <p className="font-body">804 Rockville Pike - Rockville, MD 20852</p>
               <p className="font-body">(301) 789-8709</p>
             </div>
