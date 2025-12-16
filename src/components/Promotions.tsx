@@ -1,31 +1,16 @@
 import { Button } from "@/components/ui/button";
-import { Car, DoorOpen, Utensils, Truck } from "lucide-react";
+import { Truck } from "lucide-react";
 
-import { SiUbereats, SiDoordash } from "react-icons/si";
 import { RiBreadLine } from "react-icons/ri";
 
 
 const Promotions = () => {
-  const deliveryServices = [
-    {
-      name: "Uber Eats",
-      icon: SiUbereats,
-      url: "https://www.ubereats.com",
-      description: "Fast delivery in 30-45 minutes"
-    },
-    {
-      name: "DoorDash",
-      icon: SiDoordash,
-      url: "https://www.doordash.com",
-      description: "Reliable delivery service in minutes"
-    },
-    {
-      name: "Toast",
-      icon: RiBreadLine,
-      url: "https://pos.toasttab.com",
-      description: "Order directly from our kitchen"
-    }
-  ];
+  const toastService = {
+    name: "Toast",
+    icon: RiBreadLine,
+    url: "https://www.toasttab.com/local/order/fire-pit-brazil-bbq-15205-aylesbury-st",
+    description: "Order directly from our kitchen"
+  };
 
   return (
     <section className="py-20 bg-black relative overflow-hidden bg-gradient-to-br from-black via-neutral-900 to-black">
@@ -53,29 +38,24 @@ const Promotions = () => {
             Enjoy our authentic Brazilian barbecue from the comfort of your home
           </p>
           
-          <div className="grid md:grid-cols-3 gap-8 mb-12">
-            {deliveryServices.map((service, index) => {
-              const IconComponent = service.icon;
-              return (
-                <div key={index} className="bg-black bg-opacity-70 p-8 rounded-lg border border-gray-800 backdrop-blur-sm shadow-2xl">
-                  <div className="flex justify-center mb-4">
-                    <IconComponent size={64} color="white" />
-                  </div>
-                  <h3 className="font-display text-2xl font-semibold text-white mb-4">
-                    {service.name}
-                  </h3>
-                  <p className="font-body text-gray-300 mb-6">
-                    {service.description}
-                  </p>
-                  <Button 
-                    className="font-body w-full bg-brand-red hover:bg-brand-dark-red text-white font-semibold text-lg py-3 rounded-lg transition-all duration-300 border-2 border-red-800"
-                    onClick={() => window.open('https://linkme.bio/Firepitbbq', '_blank')}
-                  >
-                    ORDER NOW
-                  </Button>
-                </div>
-              );
-            })}
+          <div className="flex justify-center mb-12">
+            <div className="bg-black bg-opacity-70 p-8 rounded-lg border border-gray-800 backdrop-blur-sm shadow-2xl max-w-md w-full">
+              <div className="flex justify-center mb-4">
+                <RiBreadLine size={64} color="white" />
+              </div>
+              <h3 className="font-display text-2xl font-semibold text-white mb-4">
+                {toastService.name}
+              </h3>
+              <p className="font-body text-gray-300 mb-6">
+                {toastService.description}
+              </p>
+              <Button 
+                className="font-body w-full bg-brand-red hover:bg-brand-dark-red text-white font-semibold text-lg py-3 rounded-lg transition-all duration-300 border-2 border-red-800"
+                onClick={() => window.open(toastService.url, '_blank')}
+              >
+                ORDER NOW
+              </Button>
+            </div>
           </div>
         </div>
       </div>
