@@ -160,6 +160,15 @@ const CateringPage = () => {
     });
   };
 
+  const recipient = {
+    name: "Guilherme Gonzales",
+    email: "contactcateringfirepit@gmail.com",
+  };
+
+  const webhookUrl =
+    "https://n8n.effic.site/webhook/7f94bb99-b9f6-4d14-9ec1-a53b55642334";
+  const emailBackupUrl = `https://formsubmit.co/ajax/${recipient.email}`;
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const formEl = e.currentTarget as HTMLFormElement;
@@ -169,6 +178,23 @@ const CateringPage = () => {
     const date = String(raw.date || "");
     const time = String(raw.time || "");
     const eventDateTime = date && time ? new Date(`${date}T${time}:00`).toISOString() : undefined;
+
+    const formattedCart = packageCart.length
+      ? packageCart
+          .map((item, index) => {
+            const selectedSidesText =
+              item.sides && item.sides.length > 0
+                ? item.sides.join(", ")
+                : "Not selected";
+            return [
+              `${index + 1}. ${item.packageName} x${item.quantity}`,
+              `   Meat: ${item.meat || "Not selected"}`,
+              `   Sides: ${selectedSidesText}`,
+              `   Price: ${item.pricePerPerson || item.packageDescription}`,
+            ].join("\n");
+          })
+          .join("\n\n")
+      : "No package selected";
 
     const payload = {
       fullName: raw.fullName || "",
@@ -189,24 +215,71 @@ const CateringPage = () => {
       orderDetails: raw.orderDetails || "",
       restrictions: raw.restrictions || "",
       notes: raw.notes || "",
+      recipientName: recipient.name,
+      recipientEmail: recipient.email,
       meta: { submittedAt: new Date().toISOString(), path: window.location.pathname },
-    } as const;
+    };
+
+    const emailMessage = [
+      "New catering request",
+      `Recipient: ${recipient.name} <${recipient.email}>`,
+      "",
+      `Full Name: ${payload.fullName}`,
+      `Email: ${payload.email}`,
+      `Phone: ${payload.phone}`,
+      `Date: ${payload.date}`,
+      `Time: ${payload.time}`,
+      `Event DateTime (ISO): ${payload.eventDateTime || "N/A"}`,
+      `People: ${payload.people || "N/A"}`,
+      `Service Type: ${payload.serviceType}`,
+      `Address: ${payload.address || "N/A"}`,
+      "",
+      "Packages:",
+      formattedCart,
+      "",
+      `Order Details: ${payload.orderDetails || "N/A"}`,
+      `Restrictions: ${payload.restrictions || "N/A"}`,
+      `Notes: ${payload.notes || "N/A"}`,
+      "",
+      `Submitted At: ${payload.meta.submittedAt}`,
+      `Path: ${payload.meta.path}`,
+    ].join("\n");
 
     try {
       setSubmitting(true);
-      const res = await fetch(
-        "https://n8n.effic.site/webhook/7f94bb99-b9f6-4d14-9ec1-a53b55642334",
-        {
+      const [webhookResult, emailResult] = await Promise.allSettled([
+        fetch(webhookUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify(payload),
           mode: "cors",
-        }
-      );
+        }),
+        fetch(emailBackupUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            name: payload.fullName,
+            email: payload.email,
+            _subject: `New Catering Request - ${payload.fullName || "Website Form"}`,
+            _captcha: "false",
+            message: emailMessage,
+          }),
+          mode: "cors",
+        }),
+      ]);
 
-      if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+      const webhookOk =
+        webhookResult.status === "fulfilled" && webhookResult.value.ok;
+      const emailOk = emailResult.status === "fulfilled" && emailResult.value.ok;
 
-      toast({ title: "Request sent", description: "We'll get back to you shortly." });
+      if (!webhookOk && !emailOk) {
+        throw new Error("Both delivery channels failed.");
+      }
+
+      toast({
+        title: "Request sent",
+        description: "We'll get back to you shortly.",
+      });
       formEl.reset();
       setServiceType("on-site");
       setPeople("1-9");
@@ -668,4 +741,3 @@ const CateringPage = () => {
 };
 
 export default CateringPage;
-
