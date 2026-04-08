@@ -45,7 +45,7 @@ const Footer = () => {
             {/* Social Icons */}
             <div className="flex space-x-6 mt-6 justify-center md:justify-end">
               <a 
-                href="https://www.instagram.com/firepit.brbbq/" 
+                href="https://www.instagram.com/firepitbr" 
                 className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-brand-red transition-all duration-300 transform hover:scale-110"
                 aria-label="Instagram"
               >
